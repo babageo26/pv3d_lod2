@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LoD2 Web Viewer - full_ortho_merged_v2</title>
+  <style>
+    body { margin: 0; font-family: Segoe UI, Arial, sans-serif; background: #0c1116; color: #eef3f8; }
+    .wrap { padding: 18px; }
+    .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .card { background: #161d24; border: 1px solid #2b3845; border-radius: 14px; padding: 12px 14px; }
+    .label { color: #9fb0bf; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+    .value { font-size: 22px; font-weight: 700; margin-top: 4px; }
+    .links a { color: #63d2ff; margin-right: 12px; text-decoration: none; }
+    .links a:hover { text-decoration: underline; }
+    iframe { width: 100%; height: 80vh; border: 1px solid #2b3845; border-radius: 16px; background: white; }
+    .buttons { margin: 10px 0 14px; }
+    .buttons button { margin-right: 8px; padding: 8px 12px; border: 1px solid #2b3845; background: #161d24; color: #eef3f8; border-radius: 10px; cursor: pointer; }
+    .buttons button.active { background: #2a3440; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>LoD2 Web Viewer</h1>
+    <p>Main review point: roof objects with <code>quality_flag = D</code> or <code>requires_manual_review = true</code>.</p>
+    <div class="cards">
+      <div class="card"><div class="label">Reviewed outlines</div><div class="value">87</div></div>
+      <div class="card"><div class="label">nDSM valid</div><div class="value">87</div></div>
+      <div class="card"><div class="label">Review targets</div><div class="value">82</div></div>
+      <div class="card"><div class="label">Roof aspect objects</div><div class="value">87</div></div>
+    </div>
+    <div class="links">
+      <a href="../final_lod2_summary.md">Open final summary</a>
+      <a href="../roof_review_targets.json">Open review list</a>
+      <a href="folium_viewer.html">Open Folium view</a>
+      <a href="cesium_viewer.html">Open Cesium view</a>
+    </div>
+    <div class="buttons">
+      <button id="btnFolium" class="active" onclick="showFrame('folium')">Folium 2D</button>
+      <button id="btnCesium" onclick="showFrame('cesium')">Cesium 3D</button>
+    </div>
+    <iframe id="frame" src="folium_viewer.html"></iframe>
+  </div>
+  <script>
+    function showFrame(name) {
+      const frame = document.getElementById('frame');
+      frame.src = name === 'folium' ? 'folium_viewer.html' : 'cesium_viewer.html';
+      document.getElementById('btnFolium').classList.toggle('active', name === 'folium');
+      document.getElementById('btnCesium').classList.toggle('active', name === 'cesium');
+    }
+  </script>
+</body>
+</html>

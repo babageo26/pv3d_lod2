@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LoD2 Viewer</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Segoe UI, Arial, sans-serif;
+      background: linear-gradient(180deg, #0b1116 0%, #0f1720 100%);
+      color: #eef3f8;
+    }
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 32px 20px 40px;
+    }
+    .hero {
+      background: rgba(22, 29, 36, 0.92);
+      border: 1px solid #2b3845;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: 34px;
+    }
+    p {
+      color: #b9c6d1;
+      line-height: 1.6;
+      margin: 0 0 14px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+    .card {
+      background: rgba(17, 23, 30, 0.96);
+      border: 1px solid #34414f;
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .label {
+      color: #9fb0bf;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+    .value {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    a.button {
+      display: inline-block;
+      margin-right: 8px;
+      margin-top: 6px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      text-decoration: none;
+      color: #eef3f8;
+      background: #274057;
+      border: 1px solid #355066;
+    }
+    a.button.secondary {
+      background: #121920;
+      border-color: #32404d;
+    }
+    .note {
+      margin-top: 18px;
+      font-size: 13px;
+      color: #9fb0bf;
+    }
+    code {
+      background: rgba(255,255,255,0.06);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <h1>LoD2 Web Viewer</h1>
+      <p>
+        This page provides quick access to the 2D and 3D building review views, plus the final summary.
+      </p>
+      <a class="button" href="data/runs/full_ortho_merged_v2/validation/lod2_web/index.html">Open 2D and 3D Viewer</a>
+      <a class="button secondary" href="data/runs/full_ortho_merged_v2/validation/final_lod2_summary.md">Open Final Summary</a>
+      <div class="grid">
+        <div class="card">
+          <div class="label">2D View</div>
+          <div class="value">Folium</div>
+          <p>Roof review overlays and outline checks in a map view.</p>
+          <a class="button" href="data/runs/full_ortho_merged_v2/validation/lod2_web/folium_viewer.html">Open 2D</a>
+        </div>
+        <div class="card">
+          <div class="label">3D View</div>
+          <div class="value">Cesium</div>
+          <p>Solid LoD2 model with roof surfaces, building volume, and height ruler.</p>
+          <a class="button" href="data/runs/full_ortho_merged_v2/validation/lod2_web/cesium_viewer.html">Open 3D</a>
+        </div>
+        <div class="card">
+          <div class="label">Review List</div>
+          <div class="value">Targets</div>
+          <p>Buildings flagged for manual review and roof adjustment.</p>
+          <a class="button secondary" href="data/runs/full_ortho_merged_v2/validation/roof_review_targets.json">Open JSON</a>
+        </div>
+      </div>
+      <div class="note">
+        Source paths are kept under <code>data/runs/full_ortho_merged_v2/validation/</code> so the published links stay consistent.
+      </div>
+    </div>
+  </div>
+</body>
+</html>

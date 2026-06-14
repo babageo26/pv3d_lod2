@@ -1,0 +1,138 @@
+{
+  "run_id": "full_ortho_merged_v2",
+  "review_count": 12,
+  "review_targets": [
+    {
+      "building_id": "building_0018",
+      "object_id": "building_0018",
+      "quality_flag": "D",
+      "ridge_direction": "north-south",
+      "dominant_aspect_deg": 0.0,
+      "aspect_confidence": 0.6841216067473095,
+      "height_range_m": 0.0349884033203125,
+      "requires_manual_review": true,
+      "source": "ndsm_aspect"
+    },
+    {
+      "building_id": "building_0037",
+      "object_id": "building_0037",
+      "quality_flag": "D",
+      "ridge_direction": "north-south",
+      "dominant_aspect_deg": 0.0,
+      "aspect_confidence": 0.7091987550258637,
+      "height_range_m": 0.0,
+      "requires_manual_review": true,
+      "source": "ndsm_aspect"
+    },
+    {
+      "building_id": "building_0070",
+      "object_id": "building_0070",
+      "quality_flag": "D",
+      "ridge_direction": "east-west",
+      "dominant_aspect_deg": 90.25107604983104,
+      "aspect_confidence": 0.6881297618150712,
+      "height_range_m": 0.0,
+      "requires_manual_review": true,
+      "source": "ndsm_aspect"
+    },
+    {
+      "building_id": "building_0075",
+      "object_id": "building_0075",
+      "quality_flag": "D",
+      "ridge_direction": "north-south",
+      "dominant_aspect_deg": 0.4728860883765902,
+      "aspect_confidence": 0.6511620377500853,
+      "height_range_m": 0.032989501953125,
+      "requires_manual_review": true,
+      "source": "ndsm_aspect"
+    },
+    {
+      "building_id": "building_0086",
+      "object_id": "building_0086",
+      "quality_flag": "D",
+      "ridge_direction": "north-south",
+      "dominant_aspect_deg": 0.0,
+      "aspect_confidence": 0.8657247314850489,
+      "height_range_m": 0.0,
+      "requires_manual_review": true,
+      "source": "ndsm_aspect"
+    },
+    {
+      "building_id": "building_0089",
+      "object_id": "building_0089",
+      "quality_flag": "D",
+      "ridge_direction": "north-south",
+      "dominant_aspect_deg": 0.0,
+      "aspect_confidence": 0.9000000000000001,
+      "height_range_m": 0.0,
+      "requires_manual_review": true,
+      "source": "ndsm_aspect"
+    },
+    {
+      "building_id": "building_0102",
+      "object_id": "building_0102",
+      "quality_flag": "D",
+      "ridge_direction": "north-south",
+      "dominant_aspect_deg": 0.0,
+      "aspect_confidence": 0.7222952038049699,
+      "height_range_m": 0.0,
+      "requires_manual_review": true,
+      "source": "ndsm_aspect"
+    },
+    {
+      "building_id": "building_0110",
+      "object_id": "building_0110",
+      "quality_flag": "D",
+      "ridge_direction": "north-south",
+      "dominant_aspect_deg": 0.0,
+      "aspect_confidence": 0.6670319385826589,
+      "height_range_m": 0.014400903135538101,
+      "requires_manual_review": true,
+      "source": "ndsm_aspect"
+    },
+    {
+      "building_id": "building_0118",
+      "object_id": "building_0118",
+      "quality_flag": "D",
+      "ridge_direction": "north-south",
+      "dominant_aspect_deg": 0.0,
+      "aspect_confidence": 0.644450430572033,
+      "height_range_m": 0.0,
+      "requires_manual_review": true,
+      "source": "ndsm_aspect"
+    },
+    {
+      "building_id": "building_0134",
+      "object_id": "building_0134",
+      "quality_flag": "D",
+      "ridge_direction": "east-west",
+      "dominant_aspect_deg": 90.12795046152596,
+      "aspect_confidence": 0.6696863636374475,
+      "height_range_m": 0.0189971923828125,
+      "requires_manual_review": true,
+      "source": "ndsm_aspect"
+    },
+    {
+      "building_id": "building_0137",
+      "object_id": "building_0137",
+      "quality_flag": "D",
+      "ridge_direction": "east-west",
+      "dominant_aspect_deg": 90.00000250447805,
+      "aspect_confidence": 0.7215592861175538,
+      "height_range_m": 0.0210113525390625,
+      "requires_manual_review": true,
+      "source": "ndsm_aspect"
+    },
+    {
+      "building_id": "building_0138",
+      "object_id": "building_0138",
+      "quality_flag": "D",
+      "ridge_direction": "north-south",
+      "dominant_aspect_deg": 0.0,
+      "aspect_confidence": 0.5538635693987211,
+      "height_range_m": 0.11355286836624146,
+      "requires_manual_review": true,
+      "source": "ndsm_aspect"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "run_id": "full_ortho_merged_v2",
+  "status": "success",
+  "scope": {
+    "reviewed_outline_count": 87,
+    "accepted_outline_count": 87,
+    "ndsm_valid_building_count": 87,
+    "skipped_outside_ndsm_count": 0,
+    "ndsm_scope_percent_of_accepted": 100.0
+  },
+  "roof_aspect_prior": {
+    "object_count": 87,
+    "failed_count": 0,
+    "manual_review_count": 82,
+    "quality_flag_counts": {
+      "A": 7,
+      "B": 7,
+      "C": 61,
+      "D": 12
+    },
+    "ridge_direction_counts": {
+      "east-west": 37,
+      "north-south": 32,
+      "northeast-southwest": 9,
+      "northwest-southeast": 9
+    },
+    "source_counts": {
+      "geometry_fallback": 56,
+      "ndsm_aspect": 31
+    }
+  },
+  "roofline_training_kept_as_exploration": {
+    "sample_count": 27,
+    "note": "Kept as early roofline detection evidence, not used as the main downstream method."
+  },
+  "decision": {
+    "main_method": "nDSM aspect prior inside validated building outlines",
+    "excluded_method": "LLM/VLM roof interpretation",
+    "reason": "Only buildings with reliable nDSM support are used for the next LoD-2 step."
+  },
+  "artifacts": {
+    "validated_building_outline": "D:\\pv3d\\lod2_vlm_pipeline\\data\\runs\\full_ortho_merged_v2\\validated_outline\\validated_building_outline.gpkg",
+    "roof_aspect_prior_gpkg": "D:\\pv3d\\lod2_vlm_pipeline\\data\\runs\\full_ortho_merged_v2\\processed\\roof_aspect_prior.gpkg",
+    "roof_aspect_prior_json": "D:\\pv3d\\lod2_vlm_pipeline\\data\\runs\\full_ortho_merged_v2\\processed\\roof_aspect_prior.json",
+    "roof_aspect_preview": "D:\\pv3d\\lod2_vlm_pipeline\\data\\runs\\full_ortho_merged_v2\\validation\\roof_aspect_preview.jpg",
+    "outline_validation_report": "D:\\pv3d\\lod2_vlm_pipeline\\data\\runs\\full_ortho_merged_v2\\validation\\outline_validation_report.json",
+    "roof_aspect_prior_report": "D:\\pv3d\\lod2_vlm_pipeline\\data\\runs\\full_ortho_merged_v2\\validation\\roof_aspect_prior_report.json"
+  },
+  "report_sync_note": "Counts synced to current validated_building_outline.gpkg after manual object deletion."
+}
