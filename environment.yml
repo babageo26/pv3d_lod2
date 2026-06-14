@@ -1,0 +1,29 @@
+name: lod2_yolo_sam
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10
+  - geopandas
+  - laspy
+  - numpy
+  - pillow
+  - pyproj
+  - pyyaml
+  - rasterio
+  - requests
+  - scikit-image
+  - scikit-learn
+  - scipy
+  - shapely
+  - tqdm
+  - pip
+  - pip:
+      - opencv-python-headless
+      - python-dotenv
+      - cloth-simulation-filter>=1.1.7
+      - segment-anything>=1.0
+      - ultralytics>=8.3.0
+      - torch
+      - torchvision
+      - transformers>=4.44.0
+      - safetensors>=0.4.5

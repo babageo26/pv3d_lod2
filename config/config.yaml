@@ -1,0 +1,449 @@
+project:
+  name: YOLO-SAM Building Footprint Pipeline
+  root: .
+
+inputs:
+  orthophoto: ../data/raw/orthophoto/orthophoto_ft_ugm.tif
+  las: ../data/raw/las/ft_ugm.las
+  aoi: ../data/raw/aoi/aoi.shp
+  aoi_required: false
+
+yolo:
+  model: models/yolo/yolo11s.pt
+  inference_model: data/runs/building_yolo_detect_v3/weights/best.pt
+  data_yaml: ../data/lod2.yolov11/data.yaml
+  project: data/runs
+  name: building_yolo_detect_v3
+  inference_backend: local
+  roboflow_api_url: https://detect.roboflow.com
+  roboflow_model_id: lod2/1
+  roboflow_api_key_env: ROBOFLOW_API_KEY
+  roboflow_confidence: 40
+  roboflow_overlap: 30
+  roboflow_format: json
+  epochs: 200
+  batch: 8
+  imgsz: 1024
+  patience: 50
+  workers: 4
+  conf: 0.50
+  iou: 0.6
+  device: "0"
+  bbox_expand_ratio: 0.05
+  optimizer: AdamW
+  lr0: 0.002
+  lrf: 0.01
+  cos_lr: true
+  warmup_epochs: 5.0
+  warmup_momentum: 0.8
+  warmup_bias_lr: 0.1
+  momentum: 0.937
+  weight_decay: 0.001
+  nbs: 64
+  freeze: 10
+  dropout: 0.15
+  mosaic: 1.0
+  close_mosaic: 20
+  mixup: 0.1
+  copy_paste: 0.0
+  hsv_h: 0.015
+  hsv_s: 0.7
+  hsv_v: 0.4
+  degrees: 5.0
+  translate: 0.1
+  scale: 0.5
+  shear: 0.0
+  perspective: 0.0
+  flipud: 0.0
+  fliplr: 0.5
+  erasing: 0.4
+  auto_augment: randaugment
+  cache: true
+  save_period: 25
+  seed: 42
+  deterministic: true
+  amp: true
+  rect: false
+  multi_scale: 0.5
+  single_cls: true
+  plots: false
+
+sliced_inference:
+  window_size_px: 1536
+  overlap_px: 384
+  merge_iou: 0.20
+  contained_overlap_ratio: 0.35
+  axis_overlap_ratio: 0.65
+  merge_gap_px: -1
+  crop_padding_px: 96
+  max_detections: 500
+  preview_max_size_px: 4096
+
+sam:
+  model_type: vit_b
+  checkpoint_path: models/sam/sam_vit_b_01ec64.pth
+  device: cpu
+  min_mask_area_px: 2000
+
+terrain:
+  raster_resolution_m: 0.5
+  ground_filter: csf
+  csf_cloth_resolution_m: 1.0
+  csf_sample_max_points: 300000
+  ground_buffer_m: 0.5
+  max_building_height_m: 60.0
+  ndsm_min_building_height_m: 2.5
+
+tiling:
+  tile_size_px: 1024
+  overlap_px: 256
+  preserve_context: true
+
+aoi_overview:
+  max_size_px: 4096
+  preserve_aspect_ratio: true
+  include_aoi_boundary: true
+  include_scale_metadata: true
+
+sam_mask_qc:
+  sam_score:
+    accept_min: 0.90
+    review_min: 0.75
+    reject_below: 0.60
+  mask_area:
+    min_area_px: 300
+    min_area_m2: 10.0
+    max_area_m2: 8000.0
+  mask_to_bbox_ratio:
+    accept_min: 0.20
+    accept_max: 0.85
+    review_min: 0.10
+    review_max: 0.95
+    reject_below: 0.05
+    reject_above: 0.98
+  edge_touch:
+    max_edge_touch_ratio_accept: 0.30
+    max_edge_touch_ratio_review: 0.60
+    reject_above: 0.85
+  shape:
+    min_compactness_accept: 0.10
+    min_compactness_review: 0.05
+    min_rectangularity_accept: 0.25
+    min_rectangularity_review: 0.15
+  holes:
+    max_hole_count_accept: 3
+    max_hole_area_ratio_accept: 0.10
+    max_hole_area_ratio_review: 0.25
+  fragmentation:
+    max_component_count_accept: 20
+    max_component_count_review: 80
+    reject_component_count_above: 120
+  ndsm_precheck:
+    enabled: true
+    min_mean_ndsm_review: 1.0
+    min_max_ndsm_review: 2.5
+  output_policy:
+    A: polygonize
+    B: polygonize_with_review
+    C: polygonize_with_review
+    D: skip_polygonize
+
+outline_simplification:
+  method: douglas_peucker
+  tolerance_m: 0.25
+  max_tolerance_m: 0.75
+  preserve_topology: true
+  manual_review_area_change_ratio: 0.20
+
+outline_regularization:
+  orthogonalize: true
+  snap_angle_degrees: 12
+  min_edge_length_m: 1.0
+  merge_collinear_angle_deg: 8
+  max_area_change_ratio: 0.30
+  manual_review_area_change_ratio: 0.20
+  reject_area_change_ratio: 0.45
+
+validation:
+  base_elevation_percentile: 20
+  max_height_percentile: 95
+  eave_height_percentile: 60
+  min_roof_section_area_m2: 4.0
+
+outline_validation:
+  min_mean_ndsm_m: 1.0
+  min_max_ndsm_m: 2.5
+  min_area_m2: 20.0
+  min_compactness: 0.10
+  min_rectangularity: 0.25
+  accept_score: 0.70
+  uncertain_score: 0.45
+
+roofline_extraction:
+  crop_buffer_m: 3.0
+  max_buildings: 0
+  process_all_validated_outlines: true
+  target_roof_types:
+    - gable
+    - hip
+    - shed
+    - complex
+  footprint_inner_buffer_px: 50
+  min_line_length_m: 3.0
+  boundary_exclusion_px: 30
+  angle_snap_degrees: 12.0
+  merge_angle_degrees: 8.0
+  merge_distance_m: 1.5
+  max_lines_per_building: 6
+  min_confidence: 0.10
+  strong_confidence: 0.65
+  weak_confidence: 0.35
+  ndsm_support_buffer_px: 3
+  ndsm_side_offset_px: 6
+  ndsm_prominence_m: 0.4
+  ndsm_support_min_mean_m: 1.0
+  max_debug_previews: 147
+  canny_low: 50
+  canny_high: 150
+  hough_threshold: 35
+  hough_min_line_length_px: 35
+  hough_max_line_gap_px: 12
+  preview_max_size_px: 4096
+
+roof_segmentation:
+  crop_buffer_m: 5.0
+  max_buildings: 0
+  process_all_validated_outlines: true
+  min_building_area_m2: 20.0
+  train_ratio: 0.7
+  val_ratio: 0.15
+  test_ratio: 0.15
+  use_roofline_candidates: true
+  include_roof_structure_prior: true
+  preview_max_size_px: 4096
+  max_preview_samples: 12
+  image_size_px: 256
+  num_workers: 0
+  device: auto
+  default_experiments:
+    - unet_efficientnet_b3
+    - segformer_b1
+  unet_experiment_name: unet_efficientnet_b3
+  segformer_experiment_name: segformer_b1
+  input_channels: 4
+  num_classes: 2
+  class_labels:
+    - background
+    - roof_area
+  class_weights:
+    background: 1.0
+    roof_area: 2.0
+  unet:
+    backbone: efficientnet-b3
+    encoder_weights: imagenet
+    architecture: unet
+    optimizer: adamw
+    learning_rate: 0.0001
+    weight_decay: 0.0001
+    batch_size: 4
+    epochs: 150
+    loss: weighted_ce+dice+focal
+    augmentation:
+      flip: true
+      rotate90: true
+      brightness_contrast: mild
+      gaussian_noise: mild
+      perspective: false
+      elastic: false
+  segformer:
+    backbone: b1
+    encoder_weights: imagenet
+    architecture: segformer
+    optimizer: adamw
+    learning_rate: 0.0001
+    weight_decay: 0.0001
+    batch_size: 4
+    epochs: 150
+    loss: weighted_ce+dice
+    input_mode: rgb_or_rgb_ndsm
+    augmentation:
+      flip: true
+      rotate90: true
+      brightness_contrast: mild
+      gaussian_noise: mild
+      perspective: false
+      elastic: false
+
+roofline_training:
+  crop_buffer_m: 3.0
+  max_buildings: 0
+  process_all_validated_outlines: true
+  min_building_area_m2: 20.0
+  train_ratio: 0.7
+  val_ratio: 0.15
+  test_ratio: 0.15
+  use_roofline_candidates: true
+  preview_max_size_px: 4096
+  max_preview_samples: 12
+  image_size_px: 256
+  num_workers: 0
+  device: auto
+  default_experiments:
+    - unet_efficientnet_b3
+    - segformer_b1
+  unet_experiment_name: unet_efficientnet_b3
+  segformer_experiment_name: segformer_b1
+  input_channels: 4
+  num_classes: 2
+  class_labels:
+    - background
+    - roofline
+  class_weights:
+    background: 1.0
+    roofline: 8.0
+  line_buffer_px: 3
+  unet:
+    backbone: efficientnet-b3
+    encoder_weights: imagenet
+    architecture: unet
+    optimizer: adamw
+    learning_rate: 0.0001
+    weight_decay: 0.0001
+    batch_size: 4
+    epochs: 150
+    loss: weighted_ce+dice+focal
+    augmentation:
+      flip: true
+      rotate90: true
+      brightness_contrast: mild
+      gaussian_noise: mild
+      perspective: false
+      elastic: false
+  segformer:
+    backbone: b1
+    encoder_weights: imagenet
+    architecture: segformer
+    optimizer: adamw
+    learning_rate: 0.0001
+    weight_decay: 0.0001
+    batch_size: 4
+    epochs: 150
+    loss: weighted_ce+dice
+    input_mode: rgb_or_rgb_ndsm
+    augmentation:
+      flip: true
+      rotate90: true
+      brightness_contrast: mild
+      gaussian_noise: mild
+      perspective: false
+      elastic: false
+
+roof_aspect_prior:
+  min_valid_pixels: 25
+  min_height_range_m: 0.75
+  allow_geometry_fallback: true
+  slope_min_deg: 3.0
+  slope_strong_deg: 12.0
+  aspect_bin_degrees: 15.0
+  preview_max_size_px: 4096
+  preview_line_length_m: 12.0
+  flat_slope_threshold_deg: 4.0
+  low_confidence_pixel_count: 80
+  low_confidence_height_range_m: 1.5
+
+paths:
+  interim: data/interim
+  processed: data/processed
+  output: data/output
+  logs: data/output/logs
+  metadata: data/output/metadata
+  datasets: ../data/lod2.yolov11
+  tiles: data/interim/tiles
+  label_tiles: data/interim/label_tiles
+  yolo: data/interim/yolo
+  aoi_overview: data/interim/aoi_overview
+  sam_masks: data/interim/sam_masks
+  polygons: data/interim/polygons
+  validated_outline: data/processed/validated_outline
+  orthophoto_aoi: data/processed/orthophoto_aoi.tif
+  las_aoi: data/processed/las_aoi.las
+  aoi_boundary: data/processed/aoi_boundary.gpkg
+  dtm: data/processed/dtm.tif
+  dsm: data/processed/dsm.tif
+  ndsm: data/processed/ndsm.tif
+  clip_aoi_report: data/output/validation/clip_aoi_report.json
+  input_check_report: data/output/validation/input_check_report.json
+  terrain_report: data/output/validation/terrain_report.json
+  orthophoto_aoi_overview: data/interim/aoi_overview/orthophoto_aoi_overview.jpg
+  orthophoto_aoi_overview_metadata: data/interim/aoi_overview/orthophoto_aoi_overview_metadata.json
+  aoi_overview_report: data/output/validation/aoi_overview_report.json
+  tiling_report: data/output/validation/tiling_report.json
+  yolo_train_report: data/output/validation/yolo_train_report.json
+  yolo_inference_report: data/output/validation/yolo_inference_report.json
+  yolo_detection_results: data/interim/yolo/yolo_detection_results.json
+  yolo_detection_bbox: data/interim/yolo/yolo_detection_bbox.gpkg
+  yolo_detection_preview: data/interim/yolo/yolo_detection_preview.jpg
+  sam_segmentation_report: data/output/validation/sam_segmentation_report.json
+  sam_mask_overlay_preview: data/interim/sam_masks/sam_mask_overlay_preview.jpg
+  sam_mask_qc_report: data/output/validation/sam_mask_qc_report.json
+  sam_mask_qc_passed: data/interim/sam_masks/sam_mask_qc_passed.geojson
+  sam_mask_qc_review: data/interim/sam_masks/sam_mask_qc_review.geojson
+  sam_mask_qc_rejected: data/interim/sam_masks/sam_mask_qc_rejected.geojson
+  sam_mask_qc_preview: data/interim/sam_masks/sam_mask_qc_preview.jpg
+  raw_building_polygon: data/interim/polygons/raw_building_polygon.geojson
+  polygonize_report: data/output/validation/polygonize_report.json
+  simplified_building_outline: data/interim/polygons/simplified_building_outline.gpkg
+  simplification_report: data/output/validation/simplification_report.json
+  final_building_outline: data/interim/polygons/final_building_outline.gpkg
+  orthogonalization_report: data/output/validation/orthogonalization_report.json
+  outline_polygon_overlay_preview: data/interim/polygons/outline_polygon_overlay_preview.jpg
+  outline_validation_report: data/output/validation/outline_validation_report.json
+  validated_building_outline: data/processed/validated_building_outline.gpkg
+  roof_segmentation: data/interim/roof_segmentation
+  run_summary: data/output/validation/run_summary.json
+  roof_structure_prior: data/processed/roof_structure_prior.gpkg
+  roof_structure_prior_json: data/processed/roof_structure_prior.json
+  roof_structure_prior_report: data/output/validation/roof_structure_prior_report.json
+  roofline_candidates: data/processed/roofline_candidates.gpkg
+  roofline_candidates_all: data/processed/roofline_candidates_all.gpkg
+  roofline_extraction_report: data/output/validation/roofline_extraction_report.json
+  roofline_review: data/output/validation/roofline_review.gpkg
+  roofline_review_report: data/output/validation/roofline_review_report.json
+  roofline_preview: data/output/validation/roofline_preview.jpg
+  roofline_debug_previews: data/output/validation/roofline_debug_previews
+  roof_segmentation_manifest: data/interim/roof_segmentation/dataset_manifest.json
+  roof_segmentation_report: data/output/validation/roof_segmentation_report.json
+  roof_segmentation_preview: data/output/validation/roof_segmentation_preview.jpg
+  roof_segmentation_experiment_plan: data/interim/roof_segmentation/experiment_plan.json
+  roof_segmentation_experiment_report: data/output/validation/roof_segmentation_experiment_report.json
+  roof_segmentation_training: data/runs/{run_id}/roof_segmentation/training
+  roof_segmentation_training_report: data/output/validation/roof_segmentation_training_report.json
+  roof_segmentation_training_preview: data/output/validation/roof_segmentation_training_preview.jpg
+  roof_segmentation_best_checkpoint: data/runs/{run_id}/roof_segmentation/training/{experiment_name}/best.pt
+  roof_segmentation_last_checkpoint: data/runs/{run_id}/roof_segmentation/training/{experiment_name}/last.pt
+  roofline_training: data/interim/roofline_training
+  roofline_training_manifest: data/interim/roofline_training/dataset_manifest.json
+  roofline_training_report: data/output/validation/roofline_training_report.json
+  roofline_training_preview: data/output/validation/roofline_training_preview.jpg
+  roofline_training_experiment_plan: data/interim/roofline_training/experiment_plan.json
+  roofline_training_experiment_report: data/output/validation/roofline_training_experiment_report.json
+  roofline_training_root: data/runs/{run_id}/roofline_training/training
+  roofline_training_best_checkpoint: data/runs/{run_id}/roofline_training/training/{experiment_name}/best.pt
+  roofline_training_last_checkpoint: data/runs/{run_id}/roofline_training/training/{experiment_name}/last.pt
+  roof_aspect_prior: data/processed/roof_aspect_prior.gpkg
+  roof_aspect_prior_json: data/processed/roof_aspect_prior.json
+  roof_aspect_prior_report: data/output/validation/roof_aspect_prior_report.json
+  roof_aspect_preview: data/output/validation/roof_aspect_preview.jpg
+  final_lod2_summary_json: data/output/validation/final_lod2_summary.json
+  final_lod2_summary_md: data/output/validation/final_lod2_summary.md
+  lod2_viewer_html: data/output/validation/lod2_viewer.html
+  roof_review_targets_json: data/output/validation/roof_review_targets.json
+  lod2_web_viewer_dir: data/output/validation/lod2_web
+  lod2_web_index_html: data/output/validation/lod2_web/index.html
+  lod2_folium_viewer_html: data/output/validation/lod2_web/folium_viewer.html
+  lod2_cesium_viewer_html: data/output/validation/lod2_web/cesium_viewer.html
+  lod2_web_buildings_geojson: data/output/validation/lod2_web/buildings_4326.geojson
+  lod2_web_orthophoto_jpg: data/output/validation/lod2_web/orthophoto_basemap.jpg
+  yolo_label_manifest: ../data/lod2.yolov11/data.yaml
+  manual_rooflines: data/manual/rooflines.gpkg
+  roof_face_json: data/processed/roof_faces.json

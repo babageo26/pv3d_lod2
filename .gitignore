@@ -1,0 +1,44 @@
+.env
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+data/raw/
+data/lod2.yolov11/
+
+data/interim/
+data/processed/
+data/output/logs/
+data/output/metadata/
+data/output/validation/
+data/output/cityjson/
+data/output/citygml/
+data/output/obj/
+
+# Model weights
+*.pt
+*.pth
+models/
+
+# Dataset archives
+*.zip
+
+# Run outputs
+data/runs/
+
+# Manual GIS source data binaries
+data/manual/*.gpkg
+data/manual/*.shp
+data/manual/*.shx
+data/manual/*.dbf
+data/manual/*.prj
+
+# IDE & OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints/
